@@ -2,11 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { calculateTotals, isValidNumberList, numberValue } from '../utils/calculations';
 import { format, formatFuel, formatDate } from '../utils/formatting';
 import { makeId } from '../utils/storage';
+import ConfirmDialog from './ConfirmDialog';
 
 export default function Calculator({ settings, shift, onChange, onSettings, onHistory, onFinish }) {
   const [newCity, setNewCity] = useState('');
   const [newHighway, setNewHighway] = useState('');
   const [newRefuel, setNewRefuel] = useState('');
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const liveVehicle = useMemo(
     () => settings.vehicles.find(item => item.id === shift.vehicleId) || settings.vehicles[0],
@@ -58,6 +60,13 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
   const deleteRefuel = id => {
     if (locked) return;
     onChange(prev => ({ ...prev, refuels: prev.refuels.filter(item => item.id !== id) }));
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete || locked) return;
+    if (pendingDelete.type === 'trip') deleteTrip(pendingDelete.id);
+    if (pendingDelete.type === 'refuel') deleteRefuel(pendingDelete.id);
+    setPendingDelete(null);
   };
 
   const clear = () => {
@@ -113,7 +122,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
       {trips.length > 0 && <div className="list">
         {trips.map((trip, index) => <div className="list-item" key={trip.id || index}>
           <div><b>Поездка {index + 1}</b><span>Город: {formatFuel(numberValue(trip.cityKm))} км · Трасса: {formatFuel(numberValue(trip.highwayKm))} км · Всего: {format(numberValue(trip.cityKm) + numberValue(trip.highwayKm))} км</span></div>
-          {!locked && <button className="delete" onClick={() => deleteTrip(trip.id)}>×</button>}
+          {!locked && <button className="delete" onClick={() => setPendingDelete({ type: 'trip', id: trip.id, title: `Поездка ${index + 1}`, details: `Город: ${formatFuel(numberValue(trip.cityKm))} км · Трасса: ${formatFuel(numberValue(trip.highwayKm))} км` })} aria-label={`Удалить поездку ${index + 1}`}>×</button>}
         </div>)}
       </div>}
     </section>
@@ -130,7 +139,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
       {refuels.length > 0 && <div className="list">
         {refuels.map((item, index) => <div className="list-item" key={item.id || index}>
           <div><b>Заправка {index + 1}</b><span>{formatFuel(numberValue(item.liters))} л</span></div>
-          {!locked && <button className="delete" onClick={() => deleteRefuel(item.id)}>×</button>}
+          {!locked && <button className="delete" onClick={() => setPendingDelete({ type: 'refuel', id: item.id, title: `Заправка ${index + 1}`, details: `${formatFuel(numberValue(item.liters))} л` })} aria-label={`Удалить заправку ${index + 1}`}>×</button>}
         </div>)}
       </div>}
     </section>
@@ -150,5 +159,13 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     </section>
 
     {!locked && <button className="primary big finish" onClick={onFinish}>🏁 Завершить смену</button>}
+
+    {pendingDelete && <ConfirmDialog
+      title={pendingDelete.type === 'trip' ? 'Удалить поездку?' : 'Удалить заправку?'}
+      message={`Вы действительно хотите удалить: ${pendingDelete.title.toLowerCase()}?`}
+      details={pendingDelete.details}
+      onCancel={() => setPendingDelete(null)}
+      onConfirm={confirmDelete}
+    />}
   </main>;
 }
