@@ -21,3 +21,14 @@
 .secondary-action{width:100%;min-height:48px;margin-top:14px;border:1px dashed #9bbcf7;border-radius:12px;background:#f7faff;color:#1557b0;font-weight:700}
 .unsaved-note{margin:10px 0 0;text-align:center;color:#9a6700;font-size:13px}
 @media(max-width:380px){.norm-fields{grid-template-columns:1fr;gap:0}.norm-fields label{min-height:0}}
+
+/* Единое подтверждение удаления */
+.confirm-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.48)}
+.confirm-dialog{width:min(100%,420px);padding:20px;background:#fff;border:1px solid #e4e8ef;border-radius:18px;box-shadow:0 18px 60px rgba(15,23,42,.22)}
+.confirm-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.confirm-dialog-heading h2{margin:0;font-size:19px}
+.confirm-message{margin:14px 0 0;color:#475467;line-height:1.5}
+.confirm-details{margin-top:12px;padding:12px;border-radius:12px;background:#f7f9fc;color:#344054;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.confirm-actions button{min-width:104px}
+.confirm-delete{width:auto;background:#c62828;padding:10px 16px}
