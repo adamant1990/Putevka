@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { makeId } from '../utils/storage';
 import VehicleCard from './VehicleCard';
+import ConfirmDialog from './ConfirmDialog';
 
 const parseNorm = value => {
   const text = String(value ?? '').trim().replace(',', '.');
@@ -12,6 +13,7 @@ const parseNorm = value => {
 export default function Settings({ settings, history, currentShift, onSave, onBack }) {
   const [vehicles, setVehicles] = useState(() => settings.vehicles.map(item => ({ ...item })));
   const [activeVehicleId, setActiveVehicleId] = useState(settings.activeVehicleId);
+  const [pendingVehicleDelete, setPendingVehicleDelete] = useState(null);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({
     vehicles: settings.vehicles,
     activeVehicleId: settings.activeVehicleId
@@ -52,11 +54,17 @@ export default function Settings({ settings, history, currentShift, onSave, onBa
       window.alert('Этот автомобиль используется в сохранённой истории. Удаление запрещено, чтобы не потерять привязку старых путёвок.');
       return;
     }
-    if (!window.confirm('Удалить этот автомобиль?')) return;
+    const target = vehicles.find(vehicle => vehicle.id === id);
+    if (target) setPendingVehicleDelete(target);
+  };
 
+  const confirmRemoveVehicle = () => {
+    if (!pendingVehicleDelete) return;
+    const id = pendingVehicleDelete.id;
     const next = vehicles.filter(vehicle => vehicle.id !== id);
     setVehicles(next);
     if (activeVehicleId === id) setActiveVehicleId(next[0].id);
+    setPendingVehicleDelete(null);
   };
 
   const save = () => {
@@ -120,5 +128,13 @@ export default function Settings({ settings, history, currentShift, onSave, onBa
       <button className="primary big" onClick={save}>Сохранить настройки</button>
       {hasChanges && <p className="unsaved-note">Есть несохранённые изменения</p>}
     </section>
+
+    {pendingVehicleDelete && <ConfirmDialog
+      title="Удалить автомобиль?"
+      message="Автомобиль будет удалён из списка настроек."
+      details={pendingVehicleDelete.name || 'Автомобиль без названия'}
+      onCancel={() => setPendingVehicleDelete(null)}
+      onConfirm={confirmRemoveVehicle}
+    />}
   </main>;
 }
