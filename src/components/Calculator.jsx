@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { calculateTotals, isValidNumberList, numberValue } from '../utils/calculations';
-import { format, formatDate } from '../utils/formatting';
+import { format, formatFuel, formatDate } from '../utils/formatting';
 import { makeId } from '../utils/storage';
 
 export default function Calculator({ settings, shift, onChange, onSettings, onHistory, onFinish }) {
@@ -83,7 +83,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
     <section className="card">
       <div className="row"><h2>Автомобиль</h2><span className="badge">{vehicle?.name || 'Не выбран'}</span></div>
-      <p className="muted">Нормы: город {format(cityNorm)} л/100 км · трасса {format(highwayNorm)} л/100 км.</p>
+      <p className="muted">Нормы: город {formatFuel(cityNorm)} л/100 км · трасса {formatFuel(highwayNorm)} л/100 км.</p>
     </section>
 
     <section className="card">
@@ -112,7 +112,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
       {trips.length > 0 && <div className="list">
         {trips.map((trip, index) => <div className="list-item" key={trip.id || index}>
-          <div><b>Поездка {index + 1}</b><span>Город: {format(numberValue(trip.cityKm))} км · Трасса: {format(numberValue(trip.highwayKm))} км · Всего: {format(numberValue(trip.cityKm) + numberValue(trip.highwayKm))} км</span></div>
+          <div><b>Поездка {index + 1}</b><span>Город: {formatFuel(numberValue(trip.cityKm))} км · Трасса: {formatFuel(numberValue(trip.highwayKm))} км · Всего: {format(numberValue(trip.cityKm) + numberValue(trip.highwayKm))} км</span></div>
           {!locked && <button className="delete" onClick={() => deleteTrip(trip.id)}>×</button>}
         </div>)}
       </div>}
@@ -129,7 +129,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
       {refuels.length > 0 && <div className="list">
         {refuels.map((item, index) => <div className="list-item" key={item.id || index}>
-          <div><b>Заправка {index + 1}</b><span>{format(numberValue(item.liters))} л</span></div>
+          <div><b>Заправка {index + 1}</b><span>{formatFuel(numberValue(item.liters))} л</span></div>
           {!locked && <button className="delete" onClick={() => deleteRefuel(item.id)}>×</button>}
         </div>)}
       </div>}
@@ -137,15 +137,15 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
     <section className="card result-card">
       <h2>Итог смены</h2>
-      <div className="result-row"><span>Город</span><b>{format(city)} км → {format(cityFuel)} л</b></div>
-      <div className="result-row"><span>Трасса</span><b>{format(highway)} км → {format(highwayFuel)} л</b></div>
+      <div className="result-row"><span>Город</span><b>{format(city)} км → {formatFuel(cityFuel)} л</b></div>
+      <div className="result-row"><span>Трасса</span><b>{format(highway)} км → {formatFuel(highwayFuel)} л</b></div>
       <div className="result-row"><span>Всего пробег</span><b>{format(totalKm)} км</b></div>
-      <div className="result-row"><span>Расход</span><b>{format(totalFuel)} л</b></div>
-      <div className="result-row"><span>Заправлено</span><b>{format(totalRefuel)} л</b></div>
-      <div className="result-row"><span>Расчётный остаток</span><b>{format(remainingFuel)} л</b></div>
-      <div className="result-row"><span>Можно проехать по городу</span><b>≈ {format(remainingCityKm)} км</b></div>
+      <div className="result-row"><span>Расход</span><b>{formatFuel(totalFuel)} л</b></div>
+      <div className="result-row"><span>Заправлено</span><b>{formatFuel(totalRefuel)} л</b></div>
+      <div className="result-row"><span>Расчётный остаток</span><b>{formatFuel(remainingFuel)} л</b></div>
+      <div className="result-row"><span>Можно проехать по городу</span><b>≈ {formatFuel(remainingCityKm)} км</b></div>
       <div className="result-row"><span>Одометр</span><b>{startOdometer > 0 ? `${format(startOdometer)} → ${format(endOdometer)} км` : '—'}</b></div>
-      {estimatedEndFuel < 0 && <p className="warning">⚠️ По расчёту топлива недостаточно: дефицит {format(Math.abs(estimatedEndFuel))} л.</p>}
+      {estimatedEndFuel < 0 && <p className="warning">⚠️ По расчёту топлива недостаточно: дефицит {formatFuel(Math.abs(estimatedEndFuel))} л.</p>}
       {locked && <p className="muted">Смена завершена. Нормы автомобиля сохранены именно такими, какими они были при завершении.</p>}
     </section>
 
