@@ -1,15 +1,34 @@
 import React, { useState } from 'react';
 import { makeId } from '../utils/storage';
-import { numberValue } from '../utils/calculations';
 import VehicleCard from './VehicleCard';
 
-export default function Settings({ settings, history, onSave, onBack }) {
-  const [vehicles, setVehicles] = useState(settings.vehicles);
+const parseNorm = value => {
+  const text = String(value ?? '').trim().replace(',', '.');
+  if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
+  const number = Number(text);
+  return Number.isFinite(number) && number > 0 && number <= 100 ? number : null;
+};
+
+export default function Settings({ settings, history, currentShift, onSave, onBack }) {
+  const [vehicles, setVehicles] = useState(() => settings.vehicles.map(item => ({ ...item })));
   const [activeVehicleId, setActiveVehicleId] = useState(settings.activeVehicleId);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify({
+    vehicles: settings.vehicles,
+    activeVehicleId: settings.activeVehicleId
+  }));
+
+  const currentSnapshot = JSON.stringify({ vehicles, activeVehicleId });
+  const hasChanges = currentSnapshot !== savedSnapshot;
+
+  const handleBack = force => {
+    if (!force && hasChanges && !window.confirm('Есть несохранённые изменения. Выйти без сохранения?')) return;
+    onBack();
+  };
 
   const addVehicle = () => {
-    const number = vehicles.length + 1;
-    const vehicle = { id: makeId(), name: `Автомобиль ${number}`, city: 18, highway: 14 };
+    let number = 1;
+    while (vehicles.some(vehicle => vehicle.name === `Автомобиль ${number}`)) number += 1;
+    const vehicle = { id: makeId(), name: `Автомобиль ${number}`, city: '18', highway: '14' };
     setVehicles(prev => [...prev, vehicle]);
     setActiveVehicleId(vehicle.id);
   };
@@ -25,8 +44,12 @@ export default function Settings({ settings, history, onSave, onBack }) {
       window.alert('Должен остаться хотя бы один автомобиль.');
       return;
     }
+    if (currentShift && !currentShift.completed && currentShift.vehicleId === id) {
+      window.alert('Этот автомобиль используется в текущей путёвке. Сначала завершите её или выберите другой автомобиль для новой путёвки.');
+      return;
+    }
     if (history.some(item => item.vehicleId === id)) {
-      window.alert('Этот автомобиль уже используется в сохранённых путёвках. Сначала оставьте его в списке, чтобы история не потеряла привязку к автомобилю.');
+      window.alert('Этот автомобиль используется в сохранённой истории. Удаление запрещено, чтобы не потерять привязку старых путёвок.');
       return;
     }
     if (!window.confirm('Удалить этот автомобиль?')) return;
@@ -37,45 +60,65 @@ export default function Settings({ settings, history, onSave, onBack }) {
   };
 
   const save = () => {
-    const cleanedVehicles = vehicles.map((vehicle, index) => ({
-      ...vehicle,
-      name: String(vehicle.name || `Автомобиль ${index + 1}`).trim(),
-      city: numberValue(vehicle.city),
-      highway: numberValue(vehicle.highway)
-    }));
+    const cleanedVehicles = [];
+    for (let index = 0; index < vehicles.length; index += 1) {
+      const vehicle = vehicles[index];
+      const name = String(vehicle.name || '').trim();
+      const city = parseNorm(vehicle.city);
+      const highway = parseNorm(vehicle.highway);
 
-    onSave({
+      if (!name) {
+        window.alert(`Укажите название автомобиля №${index + 1}.`);
+        return;
+      }
+      if (city === null || highway === null) {
+        window.alert(`Проверьте нормы расхода автомобиля «${name}». Укажите значения больше 0 и не больше 100 л/100 км.`);
+        return;
+      }
+      cleanedVehicles.push({ ...vehicle, name, city, highway });
+    }
+
+    const nextSettings = {
       vehicles: cleanedVehicles,
       activeVehicleId: cleanedVehicles.some(vehicle => vehicle.id === activeVehicleId)
         ? activeVehicleId
         : cleanedVehicles[0].id
-    });
-    onBack();
+    };
+
+    onSave(nextSettings);
+    setSavedSnapshot(JSON.stringify(nextSettings));
+    handleBack(true);
   };
 
   return <main className="app">
     <header>
       <div><h1>Настройки</h1><p>Автомобили и нормы расхода</p></div>
-      <button className="icon" onClick={onBack}>×</button>
+      <button className="icon" onClick={() => handleBack(false)} aria-label="Закрыть настройки">×</button>
     </header>
 
-    <section className="card">
-      <h2>Автомобили</h2>
-      <p className="muted">Добавьте все автомобили, которыми пользуетесь. Для каждого автомобиля задаются свои нормы расхода.</p>
+    <section className="card settings-section">
+      <div className="settings-heading">
+        <h2>Мои автомобили</h2>
+        <span className="muted">{vehicles.length} {vehicles.length === 1 ? 'автомобиль' : vehicles.length < 5 ? 'автомобиля' : 'автомобилей'}</span>
+      </div>
+      <p className="muted">Для каждого автомобиля задайте отдельные нормы расхода. Основной автомобиль будет автоматически выбран при создании новой путёвки.</p>
 
-      {vehicles.map((vehicle, index) => <VehicleCard
-        key={vehicle.id}
-        vehicle={vehicle}
-        index={index}
-        canDelete={vehicles.length > 1}
-        onUpdate={updateVehicle}
-        onDelete={removeVehicle}
-        active={activeVehicleId === vehicle.id}
-        onActivate={() => setActiveVehicleId(vehicle.id)}
-      />)}
+      <div className="vehicle-list">
+        {vehicles.map((vehicle, index) => <VehicleCard
+          key={vehicle.id}
+          vehicle={vehicle}
+          index={index}
+          canDelete={vehicles.length > 1}
+          onUpdate={updateVehicle}
+          onDelete={removeVehicle}
+          active={activeVehicleId === vehicle.id}
+          onActivate={() => setActiveVehicleId(vehicle.id)}
+        />)}
+      </div>
 
-      <button className="primary" onClick={addVehicle}>＋ Добавить автомобиль</button>
+      <button className="secondary-action" onClick={addVehicle}>＋ Добавить автомобиль</button>
       <button className="primary big" onClick={save}>Сохранить настройки</button>
+      {hasChanges && <p className="unsaved-note">Есть несохранённые изменения</p>}
     </section>
   </main>;
 }
