@@ -153,6 +153,7 @@ function App() {
     return <Settings
       settings={settings}
       history={history}
+      currentShift={shift}
       onSave={saveSettings}
       onBack={() => setScreen('calculator')}
     />;
