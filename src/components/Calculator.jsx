@@ -4,6 +4,19 @@ import { format, formatFuel, formatDate } from '../utils/formatting';
 import { makeId } from '../utils/storage';
 import ConfirmDialog from './ConfirmDialog';
 
+const formatEntryTime = (timestamp, shiftDate) => {
+  if (!Number.isFinite(timestamp)) return '';
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const pad = value => String(value).padStart(2, '0');
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const localDate = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+  if (localDate === shiftDate) return time;
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)} ${time}`;
+};
+
 export default function Calculator({ settings, shift, onChange, onSettings, onHistory, onFinish }) {
   const [newCity, setNewCity] = useState('');
   const [newHighway, setNewHighway] = useState('');
@@ -36,7 +49,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     if (numberValue(newCity) <= 0 && numberValue(newHighway) <= 0) return;
     onChange(prev => ({
       ...prev,
-      trips: [...prev.trips, { id: makeId(), cityKm: newCity, highwayKm: newHighway }]
+      trips: [...prev.trips, { id: makeId(), cityKm: newCity, highwayKm: newHighway, createdAt: Date.now() }]
     }));
     setNewCity('');
     setNewHighway('');
@@ -52,7 +65,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     if (locked || invalidRefuel || liters <= 0) return;
     onChange(prev => ({
       ...prev,
-      refuels: [...prev.refuels, { id: makeId(), liters: newRefuel }]
+      refuels: [...prev.refuels, { id: makeId(), liters: newRefuel, createdAt: Date.now() }]
     }));
     setNewRefuel('');
   };
@@ -121,7 +134,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
       {trips.length > 0 && <div className="list">
         {trips.map((trip, index) => <div className="list-item" key={trip.id || index}>
-          <div><b>Поездка {index + 1}</b><span>Город: {formatFuel(numberValue(trip.cityKm))} км · Трасса: {formatFuel(numberValue(trip.highwayKm))} км · Всего: {format(numberValue(trip.cityKm) + numberValue(trip.highwayKm))} км</span></div>
+          <div><b>Поездка {index + 1}{trip.createdAt ? ` · ${formatEntryTime(trip.createdAt, shift.date)}` : ''}</b><span>Город: {formatFuel(numberValue(trip.cityKm))} км · Трасса: {formatFuel(numberValue(trip.highwayKm))} км · Всего: {format(numberValue(trip.cityKm) + numberValue(trip.highwayKm))} км</span></div>
           {!locked && <button className="delete" onClick={() => setPendingDelete({ type: 'trip', id: trip.id, title: `Поездка ${index + 1}`, details: `Город: ${formatFuel(numberValue(trip.cityKm))} км · Трасса: ${formatFuel(numberValue(trip.highwayKm))} км` })} aria-label={`Удалить поездку ${index + 1}`}>×</button>}
         </div>)}
       </div>}
@@ -138,7 +151,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
       {refuels.length > 0 && <div className="list">
         {refuels.map((item, index) => <div className="list-item" key={item.id || index}>
-          <div><b>Заправка {index + 1}</b><span>{formatFuel(numberValue(item.liters))} л</span></div>
+          <div><b>Заправка {index + 1}{item.createdAt ? ` · ${formatEntryTime(item.createdAt, shift.date)}` : ''}</b><span>{formatFuel(numberValue(item.liters))} л</span></div>
           {!locked && <button className="delete" onClick={() => setPendingDelete({ type: 'refuel', id: item.id, title: `Заправка ${index + 1}`, details: `${formatFuel(numberValue(item.liters))} л` })} aria-label={`Удалить заправку ${index + 1}`}>×</button>}
         </div>)}
       </div>}
