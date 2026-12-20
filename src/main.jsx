@@ -4,7 +4,7 @@ import './styles.css';
 import Calculator from './components/Calculator';
 import History from './components/History';
 import Settings from './components/Settings';
-import { calculateEndOdometer, numberValue } from './utils/calculations';
+import { calculateEndOdometer, numberValue, truncateTo2 } from './utils/calculations';
 import {
   DEFAULT_SETTINGS,
   makeShift,
@@ -22,8 +22,8 @@ const getVehicleSnapshot = (settings, vehicleId) => {
   return vehicle ? {
     vehicleId: vehicle.id,
     vehicleName: vehicle.name,
-    cityNorm: numberValue(vehicle.city),
-    highwayNorm: numberValue(vehicle.highway)
+    cityNorm: truncateTo2(numberValue(vehicle.city)),
+    highwayNorm: truncateTo2(numberValue(vehicle.highway))
   } : {};
 };
 
