@@ -94,6 +94,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     if (!canSaveShiftData || locked) return;
     onChange(prev => ({ ...prev, shiftDataSaved: true }));
     setEditingShiftData(false);
+    writeJson('putevka_shift_section_expanded', false);
     setShiftDataExpanded(false);
   };
 
@@ -102,6 +103,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     if (window.confirm('Очистить данные текущей смены, поездки и заправки?')) {
       onChange(prev => ({ ...prev, odometer: '', startFuel: '', shiftDataSaved: false, trips: [], refuels: [] }));
       setEditingShiftData(true);
+      writeJson('putevka_shift_section_expanded', true);
       setShiftDataExpanded(true);
     }
   };
@@ -134,7 +136,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
           <span><b>Данные смены</b><small>{shiftDataSaved ? 'Начальные показатели сохранены' : 'Требуется заполнить'}</small></span>
           <span className="section-toggle-side"><span className={shiftDataSaved ? 'saved-status' : 'muted'}>{shiftDataSaved ? '✓ Сохранено' : 'Не заполнено'}</span><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
         </button>
-        {shiftDataSaved && !editingShiftData && !locked && <button className="small edit-shift-data" onClick={() => { setEditingShiftData(true); setShiftDataExpanded(true); }}>Изменить</button>}
+        {shiftDataSaved && !editingShiftData && !locked && <button className="small edit-shift-data" onClick={() => { setEditingShiftData(true); writeJson('putevka_shift_section_expanded', true); setShiftDataExpanded(true); }}>Изменить</button>}
         {!locked && <button className="small edit-shift-data" onClick={clear}>Очистить</button>}
       </div>
       {shiftDataExpanded && <>
@@ -154,7 +156,6 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
           {invalidStartFuel && <p className="warning">⚠️ Укажите число литров, например 85 или 42,5.</p>}
           {!locked && <div className="shift-data-actions">
             <button className="primary" onClick={saveShiftData} disabled={!canSaveShiftData}>Сохранить данные смены</button>
-            
           </div>}
         </>}
       </>}
