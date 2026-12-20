@@ -42,9 +42,9 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
   const refuels = shift.refuels;
   const locked = shift.completed;
   const shiftDataSaved = shift.shiftDataSaved ?? (String(shift.odometer ?? '').trim() !== '' && String(shift.startFuel ?? '').trim() !== '');
-  const canSaveShiftData = !invalidOdometer && !invalidStartFuel && String(shift.odometer ?? '').trim() !== '' && String(shift.startFuel ?? '').trim() !== '';
   const invalidOdometer = !isValidNumberList(shift.odometer);
   const invalidStartFuel = !isValidNumberList(shift.startFuel);
+  const canSaveShiftData = !invalidOdometer && !invalidStartFuel && String(shift.odometer ?? '').trim() !== '' && String(shift.startFuel ?? '').trim() !== '';
   const invalidCity = !isValidNumberList(newCity);
   const invalidHighway = !isValidNumberList(newHighway);
   const invalidRefuel = !isValidNumberList(newRefuel);
