@@ -14,6 +14,7 @@ export const DEFAULT_SHIFT = {
   date: '',
   odometer: '',
   startFuel: '',
+  shiftDataSaved: false,
   trips: [],
   refuels: [],
   completed: false,
@@ -70,6 +71,9 @@ export const normalizeShift = item => ({
   trips: Array.isArray(item?.trips) ? item.trips : [],
   refuels: Array.isArray(item?.refuels) ? item.refuels : [],
   completed: Boolean(item?.completed),
+  shiftDataSaved: item?.shiftDataSaved === undefined
+    ? String(item?.odometer ?? '').trim() !== '' && String(item?.startFuel ?? '').trim() !== ''
+    : Boolean(item.shiftDataSaved),
   vehicleId: item?.vehicleId || 'vehicle-1'
 });
 
