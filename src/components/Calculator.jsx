@@ -23,7 +23,6 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
   const [newRefuel, setNewRefuel] = useState('');
   const [pendingDelete, setPendingDelete] = useState(null);
   const [editingShiftData, setEditingShiftData] = useState(false);
-  const [vehicleExpanded, setVehicleExpanded] = useState(() => readJson('putevka_vehicle_section_expanded', false));
   const [shiftDataExpanded, setShiftDataExpanded] = useState(() => readJson('putevka_shift_section_expanded', true));
 
   const liveVehicle = useMemo(
@@ -87,7 +86,6 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     setPendingDelete(null);
   };
 
-  const toggleVehicleSection = () => setVehicleExpanded(prev => { writeJson('putevka_vehicle_section_expanded', !prev); return !prev; });
   const toggleShiftDataSection = () => setShiftDataExpanded(prev => { writeJson('putevka_shift_section_expanded', !prev); return !prev; });
 
   const saveShiftData = () => {
