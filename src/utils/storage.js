@@ -1,4 +1,4 @@
-import { numberValue } from './calculations';
+import { numberValue, truncateTo2 } from './calculations';
 
 export const SETTINGS_KEY = 'putevka_calculator_settings';
 export const SHIFT_KEY = 'putevka_shift_data';
@@ -45,8 +45,8 @@ export const normalizeSettings = saved => {
     const vehicles = saved.vehicles.map((vehicle, index) => ({
       id: vehicle.id || `vehicle-${index + 1}`,
       name: String(vehicle.name || `Автомобиль ${index + 1}`),
-      city: numberValue(vehicle.city),
-      highway: numberValue(vehicle.highway)
+      city: truncateTo2(numberValue(vehicle.city)),
+      highway: truncateTo2(numberValue(vehicle.highway))
     }));
     const activeVehicleId = vehicles.some(vehicle => vehicle.id === saved.activeVehicleId)
       ? saved.activeVehicleId
@@ -57,8 +57,8 @@ export const normalizeSettings = saved => {
   const vehicle = {
     id: 'vehicle-1',
     name: 'Автомобиль 1',
-    city: numberValue(saved.city ?? 18) || 18,
-    highway: numberValue(saved.highway ?? 14) || 14
+    city: truncateTo2(numberValue(saved.city ?? 18)) || 18,
+    highway: truncateTo2(numberValue(saved.highway ?? 14)) || 14
   };
   return { vehicles: [vehicle], activeVehicleId: vehicle.id };
 };
