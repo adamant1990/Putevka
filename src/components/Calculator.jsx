@@ -134,7 +134,6 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
       <div className="section-heading">
         <button type="button" className="section-toggle" onClick={toggleShiftDataSection} aria-expanded={shiftDataExpanded}>
           <span><b>Данные смены</b></span>
-          <span className="section-toggle-side"><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
         </button>
         {shiftDataSaved && !editingShiftData && !locked && <button type="button" className="section-icon-action" title="Изменить данные смены" aria-label="Изменить данные смены" onClick={() => { setEditingShiftData(true); writeJson('putevka_shift_section_expanded', true); setShiftDataExpanded(true); }}>✎</button>}
         {!locked && <button type="button" className="section-icon-action danger" title="Очистить смену" aria-label="Очистить данные смены" onClick={clear}>🗑️</button>}
