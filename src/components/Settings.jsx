@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { makeId } from '../utils/storage';
+import { truncateTo2 } from '../utils/calculations';
 import VehicleCard from './VehicleCard';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -7,7 +8,7 @@ const parseNorm = value => {
   const text = String(value ?? '').trim().replace(',', '.');
   if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
   const number = Number(text);
-  return Number.isFinite(number) && number > 0 && number <= 100 ? number : null;
+  return Number.isFinite(number) && number > 0 && number <= 100 ? truncateTo2(number) : null;
 };
 
 export default function Settings({ settings, history, currentShift, onSave, onBack }) {
