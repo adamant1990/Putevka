@@ -54,3 +54,12 @@
 .shift-data-actions{display:grid;gap:8px;margin-top:14px}
 .shift-data-actions .primary:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:380px){.section-toggle-side .muted{max-width:135px}}
+
+/* Компактные показатели и иконки управления данными смены */
+.section-icon-action{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:9px;background:#edf4ff;color:#1557b0;font-size:17px;display:grid;place-items:center}
+.section-icon-action.danger{background:#fff0f0;color:#c62828}
+.saved-shift-values.compact{display:flex;gap:8px;margin-top:10px}
+.saved-shift-values.compact>div{flex:1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;padding:7px 9px}
+.saved-shift-values.compact span{font-size:11px;white-space:nowrap}
+.saved-shift-values.compact b{font-size:14px;white-space:nowrap}
+@media(max-width:380px){.saved-shift-values.compact{gap:6px}.saved-shift-values.compact>div{padding:7px}.saved-shift-values.compact b{font-size:13px}}
