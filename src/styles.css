@@ -32,3 +32,25 @@
 .confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .confirm-actions button{min-width:104px}
 .confirm-delete{width:auto;background:#c62828;padding:10px 16px}
+
+/* Компактные информационные секции и фиксация начальных данных смены */
+.compact-card{padding:13px 15px}
+.section-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;color:inherit;text-align:left}
+.section-toggle>span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.section-toggle b{font-size:17px}
+.section-toggle small{font-size:12px;color:#667085}
+.section-toggle-side{display:flex;align-items:center;gap:9px;text-align:right}
+.section-toggle-side .muted{font-size:11px;line-height:1.35}
+.chevron{font-size:21px;color:#667085;line-height:1}
+.section-detail{margin:12px 0 0;font-size:13px}
+.section-heading{display:flex;align-items:center;gap:8px}
+.section-heading .section-toggle{flex:1;min-width:0}
+.saved-status{font-size:12px;font-weight:700;color:#16834a;white-space:nowrap}
+.edit-shift-data{flex:none}
+.saved-shift-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.saved-shift-values>div{display:flex;flex-direction:column;gap:4px;padding:10px 11px;background:#f7f9fc;border-radius:11px;min-width:0}
+.saved-shift-values span{font-size:11px;color:#667085}
+.saved-shift-values b{font-size:16px;overflow-wrap:anywhere}
+.shift-data-actions{display:grid;gap:8px;margin-top:14px}
+.shift-data-actions .primary:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:380px){.section-toggle-side .muted{max-width:135px}}
