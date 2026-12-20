@@ -133,21 +133,20 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     <section className="card compact-card">
       <div className="section-heading">
         <button type="button" className="section-toggle" onClick={toggleShiftDataSection} aria-expanded={shiftDataExpanded}>
-          <span><b>Данные смены</b><small>{shiftDataSaved ? 'Начальные показатели сохранены' : 'Требуется заполнить'}</small></span>
-          <span className="section-toggle-side"><span className={shiftDataSaved ? 'saved-status' : 'muted'}>{shiftDataSaved ? '✓ Сохранено' : 'Не заполнено'}</span><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
+          <span><b>Данные смены</b></span>
+          <span className="section-toggle-side"><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
         </button>
-        {shiftDataSaved && !editingShiftData && !locked && <button className="small edit-shift-data" onClick={() => { setEditingShiftData(true); writeJson('putevka_shift_section_expanded', true); setShiftDataExpanded(true); }}>Изменить</button>}
-        {!locked && <button className="small edit-shift-data" onClick={clear}>Очистить</button>}
+        {shiftDataSaved && !editingShiftData && !locked && <button type="button" className="section-icon-action" title="Изменить данные смены" aria-label="Изменить данные смены" onClick={() => { setEditingShiftData(true); writeJson('putevka_shift_section_expanded', true); setShiftDataExpanded(true); }}>✎</button>}
+        {!locked && <button type="button" className="section-icon-action danger" title="Очистить смену" aria-label="Очистить данные смены" onClick={clear}>⌫</button>}
       </div>
+      {shiftDataSaved && !editingShiftData && <div className="saved-shift-values compact">
+        <div><span>Пробег</span><b>{format(numberValue(shift.odometer))} км</b></div>
+        <div><span>Топливо</span><b>{formatFuel(numberValue(shift.startFuel))} л</b></div>
+      </div>}
       {shiftDataExpanded && <>
         <label>📅 Дата смены</label>
         <input type="date" value={shift.date} disabled={locked} onChange={e => onChange(prev => ({ ...prev, date: e.target.value }))} />
-        {shiftDataSaved && !editingShiftData ? <>
-          <div className="saved-shift-values">
-            <div><span>Пробег на начало</span><b>{format(numberValue(shift.odometer))} км</b></div>
-            <div><span>Остаток топлива</span><b>{formatFuel(numberValue(shift.startFuel))} л</b></div>
-          </div>
-        </> : <>
+        {shiftDataSaved && !editingShiftData ? <></> : <>
           <label>🚗 Пробег по одометру на начало смены, км</label>
           <input inputMode="decimal" value={shift.odometer} disabled={locked} onChange={e => onChange(prev => ({ ...prev, odometer: e.target.value, shiftDataSaved: false }))} placeholder="Например, 125430" autoFocus={!locked} />
           {invalidOdometer && <p className="warning">⚠️ В одометре допускаются только числа, например 125430 или 125430 125450.</p>}
