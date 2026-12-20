@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { calculateTotals, isValidNumberList, numberValue } from '../utils/calculations';
 import { format, formatFuel, formatDate } from '../utils/formatting';
-import { makeId } from '../utils/storage';
+import { makeId, readJson, writeJson } from '../utils/storage';
 import ConfirmDialog from './ConfirmDialog';
 
 const formatEntryTime = (timestamp, shiftDate) => {
@@ -22,6 +22,9 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
   const [newHighway, setNewHighway] = useState('');
   const [newRefuel, setNewRefuel] = useState('');
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [editingShiftData, setEditingShiftData] = useState(false);
+  const [vehicleExpanded, setVehicleExpanded] = useState(() => readJson('putevka_vehicle_section_expanded', false));
+  const [shiftDataExpanded, setShiftDataExpanded] = useState(() => readJson('putevka_shift_section_expanded', true));
 
   const liveVehicle = useMemo(
     () => settings.vehicles.find(item => item.id === shift.vehicleId) || settings.vehicles[0],
@@ -38,6 +41,8 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
   const trips = shift.trips;
   const refuels = shift.refuels;
   const locked = shift.completed;
+  const shiftDataSaved = shift.shiftDataSaved ?? (String(shift.odometer ?? '').trim() !== '' && String(shift.startFuel ?? '').trim() !== '');
+  const canSaveShiftData = !invalidOdometer && !invalidStartFuel && String(shift.odometer ?? '').trim() !== '' && String(shift.startFuel ?? '').trim() !== '';
   const invalidOdometer = !isValidNumberList(shift.odometer);
   const invalidStartFuel = !isValidNumberList(shift.startFuel);
   const invalidCity = !isValidNumberList(newCity);
@@ -82,10 +87,22 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     setPendingDelete(null);
   };
 
+  const toggleVehicleSection = () => setVehicleExpanded(prev => { writeJson('putevka_vehicle_section_expanded', !prev); return !prev; });
+  const toggleShiftDataSection = () => setShiftDataExpanded(prev => { writeJson('putevka_shift_section_expanded', !prev); return !prev; });
+
+  const saveShiftData = () => {
+    if (!canSaveShiftData || locked) return;
+    onChange(prev => ({ ...prev, shiftDataSaved: true }));
+    setEditingShiftData(false);
+    setShiftDataExpanded(false);
+  };
+
   const clear = () => {
     if (locked) return;
     if (window.confirm('Очистить данные текущей смены, поездки и заправки?')) {
-      onChange(prev => ({ ...prev, odometer: '', startFuel: '', trips: [], refuels: [] }));
+      onChange(prev => ({ ...prev, odometer: '', startFuel: '', shiftDataSaved: false, trips: [], refuels: [] }));
+      setEditingShiftData(true);
+      setShiftDataExpanded(true);
     }
   };
 
@@ -103,21 +120,44 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
 
     {locked && <section className="card"><p className="muted">🔒 Завершённая смена открыта только для просмотра. Это защищает историю от случайного изменения.</p></section>}
 
-    <section className="card">
-      <div className="row"><h2>Автомобиль</h2><span className="badge">{vehicle?.name || 'Не выбран'}</span></div>
-      <p className="muted">Нормы: город {formatFuel(cityNorm)} л/100 км · трасса {formatFuel(highwayNorm)} л/100 км.</p>
+    <section className="card compact-card">
+      <button type="button" className="section-toggle" onClick={toggleVehicleSection} aria-expanded={vehicleExpanded}>
+        <span><b>Автомобиль</b><small>{vehicle?.name || 'Не выбран'}</small></span>
+        <span className="section-toggle-side"><span className="muted">Город {formatFuel(cityNorm)} · трасса {formatFuel(highwayNorm)} л/100 км</span><span className="chevron">{vehicleExpanded ? '⌃' : '⌄'}</span></span>
+      </button>
+      {vehicleExpanded && <p className="muted section-detail">Нормы расхода: город {formatFuel(cityNorm)} л/100 км · трасса {formatFuel(highwayNorm)} л/100 км.</p>}
     </section>
 
-    <section className="card">
-      <div className="row"><h2>Данные смены</h2>{!locked && <button className="small" onClick={clear}>Очистить</button>}</div>
-      <label>📅 Дата смены</label>
-      <input type="date" value={shift.date} disabled={locked} onChange={e => onChange(prev => ({ ...prev, date: e.target.value }))} />
-      <label>🚗 Пробег по одометру на начало смены, км</label>
-      <input inputMode="decimal" value={shift.odometer} disabled={locked} onChange={e => onChange(prev => ({ ...prev, odometer: e.target.value }))} placeholder="Например, 125430" autoFocus={!locked} />
-      {invalidOdometer && <p className="warning">⚠️ В одометре допускаются только числа, например 125430 или 125430 125450.</p>}
-      <label>⛽ Остаток топлива на начало смены, л</label>
-      <input inputMode="decimal" value={shift.startFuel} disabled={locked} onChange={e => onChange(prev => ({ ...prev, startFuel: e.target.value }))} placeholder="Например, 85" />
-      {invalidStartFuel && <p className="warning">⚠️ Укажите число литров, например 85 или 42,5.</p>}
+    <section className="card compact-card">
+      <div className="section-heading">
+        <button type="button" className="section-toggle" onClick={toggleShiftDataSection} aria-expanded={shiftDataExpanded}>
+          <span><b>Данные смены</b><small>{shiftDataSaved ? 'Начальные показатели сохранены' : 'Требуется заполнить'}</small></span>
+          <span className="section-toggle-side"><span className={shiftDataSaved ? 'saved-status' : 'muted'}>{shiftDataSaved ? '✓ Сохранено' : 'Не заполнено'}</span><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
+        </button>
+        {shiftDataSaved && !editingShiftData && !locked && <button className="small edit-shift-data" onClick={() => { setEditingShiftData(true); setShiftDataExpanded(true); }}>Изменить</button>}
+      </div>
+      {shiftDataExpanded && <>
+        <label>📅 Дата смены</label>
+        <input type="date" value={shift.date} disabled={locked} onChange={e => onChange(prev => ({ ...prev, date: e.target.value }))} />
+        {shiftDataSaved && !editingShiftData ? <>
+          <div className="saved-shift-values">
+            <div><span>Пробег на начало</span><b>{format(numberValue(shift.odometer))} км</b></div>
+            <div><span>Остаток топлива</span><b>{formatFuel(numberValue(shift.startFuel))} л</b></div>
+          </div>
+        </> : <>
+          <label>🚗 Пробег по одометру на начало смены, км</label>
+          <input inputMode="decimal" value={shift.odometer} disabled={locked} onChange={e => onChange(prev => ({ ...prev, odometer: e.target.value, shiftDataSaved: false }))} placeholder="Например, 125430" autoFocus={!locked} />
+          {invalidOdometer && <p className="warning">⚠️ В одометре допускаются только числа, например 125430 или 125430 125450.</p>}
+          <label>⛽ Остаток топлива на начало смены, л</label>
+          <input inputMode="decimal" value={shift.startFuel} disabled={locked} onChange={e => onChange(prev => ({ ...prev, startFuel: e.target.value, shiftDataSaved: false }))} placeholder="Например, 85" />
+          {invalidStartFuel && <p className="warning">⚠️ Укажите число литров, например 85 или 42,5.</p>}
+          {!locked && <div className="shift-data-actions">
+            <button className="primary" onClick={saveShiftData} disabled={!canSaveShiftData}>Сохранить данные смены</button>
+            {shiftDataSaved && <button className="small" onClick={() => { setEditingShiftData(false); setShiftDataExpanded(false); }}>Отмена</button>}
+            <button className="small" onClick={clear}>Очистить смену</button>
+          </div>}
+        </>}
+      </>}
     </section>
 
     <section className="card">
