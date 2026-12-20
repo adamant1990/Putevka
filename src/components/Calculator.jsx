@@ -123,11 +123,13 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
     {locked && <section className="card"><p className="muted">🔒 Завершённая смена открыта только для просмотра. Это защищает историю от случайного изменения.</p></section>}
 
     <section className="card compact-card">
-      <button type="button" className="section-toggle" onClick={toggleVehicleSection} aria-expanded={vehicleExpanded}>
+      <div className="section-toggle vehicle-summary-heading">
         <span><b>Автомобиль</b><small>{vehicle?.name || 'Не выбран'}</small></span>
-        <span className="section-toggle-side"><span className="muted">Город {formatFuel(cityNorm)} · трасса {formatFuel(highwayNorm)} л/100 км</span><span className="chevron">{vehicleExpanded ? '⌃' : '⌄'}</span></span>
-      </button>
-      {vehicleExpanded && <p className="muted section-detail">Нормы расхода: город {formatFuel(cityNorm)} л/100 км · трасса {formatFuel(highwayNorm)} л/100 км.</p>}
+      </div>
+      <div className="saved-shift-values compact vehicle-norm-values">
+        <div><span>Город</span><b>{formatFuel(cityNorm)} л/100 км</b></div>
+        <div><span>Трасса</span><b>{formatFuel(highwayNorm)} л/100 км</b></div>
+      </div>
     </section>
 
     <section className="card compact-card">
