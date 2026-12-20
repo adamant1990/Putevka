@@ -137,7 +137,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
           <span className="section-toggle-side"><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
         </button>
         {shiftDataSaved && !editingShiftData && !locked && <button type="button" className="section-icon-action" title="Изменить данные смены" aria-label="Изменить данные смены" onClick={() => { setEditingShiftData(true); writeJson('putevka_shift_section_expanded', true); setShiftDataExpanded(true); }}>✎</button>}
-        {!locked && <button type="button" className="section-icon-action danger" title="Очистить смену" aria-label="Очистить данные смены" onClick={clear}>⌫</button>}
+        {!locked && <button type="button" className="section-icon-action danger" title="Очистить смену" aria-label="Очистить данные смены" onClick={clear}>🗑️</button>}
       </div>
       {shiftDataSaved && !editingShiftData && <div className="saved-shift-values compact">
         <div><span>Пробег</span><b>{format(numberValue(shift.odometer))} км</b></div>
