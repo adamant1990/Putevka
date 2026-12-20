@@ -1,3 +1,5 @@
+import { truncateTo2 } from './calculations';
+
 export const format = value => Number(value || 0).toLocaleString('ru-RU', {
   maximumFractionDigits: 2
 });
