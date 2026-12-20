@@ -8,7 +8,8 @@ const parseNorm = value => {
   const text = String(value ?? '').trim().replace(',', '.');
   if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
   const number = Number(text);
-  return Number.isFinite(number) && number > 0 && number <= 100 ? truncateTo2(number) : null;
+  const truncated = truncateTo2(number);
+  return Number.isFinite(number) && truncated > 0 && truncated <= 100 ? truncated : null;
 };
 
 export default function Settings({ settings, history, currentShift, onSave, onBack }) {
