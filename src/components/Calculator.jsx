@@ -135,6 +135,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
           <span className="section-toggle-side"><span className={shiftDataSaved ? 'saved-status' : 'muted'}>{shiftDataSaved ? '✓ Сохранено' : 'Не заполнено'}</span><span className="chevron">{shiftDataExpanded ? '⌃' : '⌄'}</span></span>
         </button>
         {shiftDataSaved && !editingShiftData && !locked && <button className="small edit-shift-data" onClick={() => { setEditingShiftData(true); setShiftDataExpanded(true); }}>Изменить</button>}
+        {!locked && <button className="small edit-shift-data" onClick={clear}>Очистить</button>}
       </div>
       {shiftDataExpanded && <>
         <label>📅 Дата смены</label>
@@ -153,8 +154,7 @@ export default function Calculator({ settings, shift, onChange, onSettings, onHi
           {invalidStartFuel && <p className="warning">⚠️ Укажите число литров, например 85 или 42,5.</p>}
           {!locked && <div className="shift-data-actions">
             <button className="primary" onClick={saveShiftData} disabled={!canSaveShiftData}>Сохранить данные смены</button>
-            {shiftDataSaved && <button className="small" onClick={() => { setEditingShiftData(false); setShiftDataExpanded(false); }}>Отмена</button>}
-            <button className="small" onClick={clear}>Очистить смену</button>
+            
           </div>}
         </>}
       </>}
